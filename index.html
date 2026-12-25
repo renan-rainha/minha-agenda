@@ -340,9 +340,14 @@
           document.getElementById("titulo-app").textContent = json.perfil.nome;
           document.title = json.perfil.nome + " • Agenda";
         }
-        const logoEl = document.getElementById("logo-header");
+                const logoEl = document.getElementById("logo-header");
         if (json.perfil.logoUrl) {
-          logoEl.src = json.perfil.logoUrl;
+          let url = json.perfil.logoUrl;
+          const match = url.match(/[?&]id=([^&]+)/);
+          if (url.includes("drive.google.com/uc") && match) {
+            url = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+          }
+          logoEl.src = url;
           logoEl.classList.remove("hidden");
         } else {
           logoEl.classList.add("hidden");
