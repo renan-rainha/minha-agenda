@@ -12,6 +12,12 @@
   <style>
     body { -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    :root { --cor-tema: #db2777; }
+.bg-tema { background-color: var(--cor-tema) !important; }
+.text-tema { color: var(--cor-tema) !important; }
+.border-tema { border-color: var(--cor-tema) !important; }
+.bg-tema-suave { background-color: color-mix(in srgb, var(--cor-tema) 10%, white) !important; }
+
   </style>
 </head>
 <body class="bg-rose-50/40 text-slate-800 min-h-screen pb-24">
@@ -61,6 +67,18 @@
         class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-pink-600 focus:outline-none" />
       <input id="cad-senha" type="password" inputmode="numeric" maxlength="6" placeholder="Crie uma senha (6 dígitos)"
         class="w-full text-center text-xl tracking-widest border-2 border-slate-200 rounded-xl py-2.5 focus:border-pink-600 focus:outline-none" />
+      <div class="space-y-1.5">
+  <p class="text-xs text-slate-500 text-center">Escolha a cor principal do seu app</p>
+  <div class="flex items-center justify-center gap-2.5" id="paleta-cores">
+    <button type="button" onclick="selecionarCor('#db2777', this)" class="w-8 h-8 rounded-full ring-2 ring-offset-2 ring-slate-400" style="background:#db2777" title="Rosa"></button>
+    <button type="button" onclick="selecionarCor('#0f172a', this)" class="w-8 h-8 rounded-full" style="background:#0f172a" title="Preto"></button>
+    <button type="button" onclick="selecionarCor('#2563eb', this)" class="w-8 h-8 rounded-full" style="background:#2563eb" title="Azul"></button>
+    <button type="button" onclick="selecionarCor('#059669', this)" class="w-8 h-8 rounded-full" style="background:#059669" title="Verde"></button>
+    <button type="button" onclick="selecionarCor('#d97706', this)" class="w-8 h-8 rounded-full" style="background:#d97706" title="Dourado"></button>
+    <input id="cad-cor-livre" type="color" value="#db2777" onchange="selecionarCor(this.value)" class="w-8 h-8 rounded-full cursor-pointer border-0 p-0 bg-transparent" title="Outra cor" />
+  </div>
+</div>
+
 
       <p id="erro-cadastro" class="text-red-500 text-xs text-center hidden"></p>
 
@@ -185,6 +203,24 @@
   let senhaAtual = localStorage.getItem("minha_agenda_senha") || "";
   let logoBase64 = "";
   let logoTipo = "";
+    let corTemaCadastro = "#db2777";
+
+  function selecionarCor(hex, btnEl) {
+    corTemaCadastro = hex;
+    document.getElementById("cad-cor-livre").value = hex;
+    document.querySelectorAll("#paleta-cores button").forEach(b => b.classList.remove("ring-2", "ring-offset-2", "ring-slate-400"));
+    if (btnEl) btnEl.classList.add("ring-2", "ring-offset-2", "ring-slate-400");
+    aplicarCorTema(hex);
+  }
+
+  function aplicarCorTema(hex) {
+    const cor = hex || "#db2777";
+    document.documentElement.style.setProperty("--cor-tema", cor);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", cor);
+    localStorage.setItem("minha_agenda_cor", cor);
+  }
+
   let periodoFin = "hoje";
   let estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
 
@@ -251,7 +287,8 @@
         body: JSON.stringify({
           acao: "cadastrarCliente",
           nome, login, senha,
-          logoBase64, logoTipo
+          logoBase64, logoTipo,
+          corTema: corTemaCadastro
         })
       });
       const json = await res.json();
@@ -314,6 +351,8 @@
     if (!confirm("Deseja sair e trocar de conta?")) return;
     localStorage.removeItem("minha_agenda_login");
     localStorage.removeItem("minha_agenda_senha");
+        localStorage.removeItem("minha_agenda_cor");
+    aplicarCorTema("#db2777");
     loginAtual = "";
     senhaAtual = "";
     estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
@@ -336,6 +375,8 @@
         return false;
       }
       if (json.perfil) {
+              if (json.perfil) {
+        aplicarCorTema(json.perfil.corTema || "#db2777");
         if (json.perfil.nome) {
           document.getElementById("titulo-app").textContent = json.perfil.nome;
           document.title = json.perfil.nome + " • Agenda";
