@@ -24,7 +24,7 @@
 
   <!-- TELA DE LOGIN -->
   <div id="tela-login" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center p-6 overflow-y-auto">
-    <div class="w-16 h-16 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-3xl font-bold mb-4 shadow-lg">📅</div>
+    <div class="w-16 h-16 rounded-2xl bg-tema text-white flex items-center justify-center text-3xl font-bold mb-4 shadow-lg">📅</div>
     <h1 class="text-2xl font-bold text-slate-900">Minha Agenda</h1>
     <p class="text-sm text-slate-500 mt-1 mb-6 text-center">Entre com seu login e senha de 6 dígitos</p>
 
@@ -35,11 +35,11 @@
         class="w-full text-center text-2xl tracking-widest border-2 border-slate-200 rounded-xl py-3 focus:border-pink-600 focus:outline-none" />
       <p id="erro-login" class="text-red-500 text-sm text-center hidden">Login ou senha incorretos.</p>
       <button onclick="entrar()" id="btn-entrar"
-        class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
         Entrar
       </button>
       <button onclick="abrirTelaCadastro()"
-        class="w-full bg-pink-50 text-pink-700 font-semibold py-2.5 rounded-xl text-sm active:scale-95 transition">
+        class="w-full bg-tema-suave text-tema font-semibold py-2.5 rounded-xl text-sm active:scale-95 transition">
         Primeiro acesso? Criar minha agenda
       </button>
     </div>
@@ -55,7 +55,7 @@
 
       <div class="flex flex-col items-center gap-2">
         <img id="preview-logo" src="" alt="" class="w-20 h-20 rounded-2xl object-cover border border-pink-200 hidden" />
-        <label class="cursor-pointer text-xs font-semibold bg-pink-50 text-pink-700 px-4 py-2 rounded-xl border border-pink-200">
+        <label class="cursor-pointer text-xs font-semibold bg-tema-suave text-tema px-4 py-2 rounded-xl border border-pink-200">
           Escolher imagem da Logo
           <input id="cad-logo" type="file" accept="image/*" class="hidden" onchange="carregarPreviewLogo(event)" />
         </label>
@@ -83,7 +83,7 @@
       <p id="erro-cadastro" class="text-red-500 text-xs text-center hidden"></p>
 
       <button onclick="cadastrarConta()" id="btn-cadastrar"
-        class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
         Criar minha agenda
       </button>
       <button onclick="voltarParaLogin()"
@@ -98,12 +98,12 @@
     <div class="flex items-center gap-3">
       <img id="logo-header" src="" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-pink-100 hidden" />
       <div>
-        <h1 id="titulo-app" class="text-lg font-bold text-pink-700 leading-tight">Minha Agenda</h1>
+        <h1 id="titulo-app" class="text-lg font-bold text-tema leading-tight">Minha Agenda</h1>
         <p id="status-sync" class="text-xs text-slate-400">Sincronizado</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="carregarTudo()" class="text-xs bg-pink-50 text-pink-700 px-3 py-1.5 rounded-lg font-medium active:scale-95">
+      <button onclick="carregarTudo()" class="text-xs bg-tema-suave text-tema px-3 py-1.5 rounded-lg font-medium active:scale-95">
         ↻ Atualizar
       </button>
       <button onclick="sairConta()" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-lg font-medium active:scale-95">
@@ -123,7 +123,7 @@
         <button onclick="mudarDia(1)" class="px-3 py-2 bg-slate-100 rounded-xl font-bold">›</button>
       </div>
 
-      <button onclick="abrirModalAgendamento()" class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+      <button onclick="abrirModalAgendamento()" class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
         + Novo Agendamento
       </button>
 
@@ -132,7 +132,7 @@
 
     <!-- ABA 2: SERVIÇOS -->
     <section id="aba-servicos" class="space-y-4 hidden">
-      <button onclick="abrirModalServico()" class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95">
+      <button onclick="abrirModalServico()" class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95">
         + Novo Serviço
       </button>
       <div id="lista-servicos" class="space-y-2"></div>
@@ -142,7 +142,7 @@
     <section id="aba-clientes" class="space-y-4 hidden">
       <input id="busca-cliente" oninput="renderClientes()" placeholder="Buscar cliente por nome ou WhatsApp..."
         class="w-full bg-white border border-pink-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-500" />
-      <button onclick="abrirModalCliente()" class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95">
+      <button onclick="abrirModalCliente()" class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95">
         + Nova Cliente
       </button>
       <div id="lista-clientes" class="space-y-2"></div>
@@ -151,7 +151,7 @@
     <!-- ABA 4: FINANCEIRO -->
     <section id="aba-financeiro" class="space-y-4 hidden">
       <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl border border-pink-100">
-        <button onclick="setPeriodoFin('hoje')" id="fin-hoje" class="py-2 rounded-lg text-sm font-semibold bg-pink-600 text-white">Hoje</button>
+        <button onclick="setPeriodoFin('hoje')" id="fin-hoje" class="py-2 rounded-lg text-sm font-semibold bg-tema text-white">Hoje</button>
         <button onclick="setPeriodoFin('semana')" id="fin-semana" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Semana</button>
         <button onclick="setPeriodoFin('mes')" id="fin-mes" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Mês</button>
       </div>
@@ -482,7 +482,7 @@
       const dataBR = data.split("-").reverse().join("/");
       const msg = encodeURIComponent(`Olá ${a.clienteNome}! Passando para confirmar seu horário de ${a.servicoNome} no dia ${dataBR} às ${a.horaInicio}. Posso confirmar?`);
       const cardBorder = pago ? "border-emerald-200 bg-emerald-50/30" : (fiado ? "border-amber-300 bg-amber-50/40" : "border-pink-100");
-      const badgeColor = pago ? "bg-emerald-100 text-emerald-700" : (fiado ? "bg-amber-100 text-amber-800" : "bg-pink-100 text-pink-700");
+      const badgeColor = pago ? "bg-emerald-100 text-emerald-700" : (fiado ? "bg-amber-100 text-amber-800" : "bg-pink-100 text-tema");
 
       return `
         <div class="bg-white p-4 rounded-2xl shadow-sm border ${cardBorder} space-y-2">
@@ -503,7 +503,7 @@
               ? `<span class="flex-1 text-center text-xs font-semibold py-2 rounded-lg bg-emerald-100 text-emerald-700">✓ Pago (${a.formaPagamento})</span>`
               : (fiado
                   ? `<button onclick="abrirModalPagamento('${a.id}', true)" class="flex-1 text-xs font-semibold py-2 rounded-lg bg-amber-500 text-white">Fiado • Dar Baixa</button>`
-                  : `<button onclick="abrirModalPagamento('${a.id}', false)" class="flex-1 text-xs font-semibold py-2 rounded-lg bg-pink-600 text-white">Concluir / Pago</button>`)
+                  : `<button onclick="abrirModalPagamento('${a.id}', false)" class="flex-1 text-xs font-semibold py-2 rounded-lg bg-tema text-white">Concluir / Pago</button>`)
             }
           </div>
         </div>
@@ -538,7 +538,7 @@
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="fecharModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold text-sm">Cancelar</button>
-        <button onclick="salvarAgendamento(${editId ? `'${editId}'` : "null"})" class="flex-1 py-2.5 rounded-xl bg-pink-600 text-white font-semibold text-sm">Salvar</button>
+        <button onclick="salvarAgendamento(${editId ? `'${editId}'` : "null"})" class="flex-1 py-2.5 rounded-xl bg-tema text-white font-semibold text-sm">Salvar</button>
       </div>
     `);
   }
@@ -597,7 +597,7 @@
           const isFiado = f === "Fiado";
           const estilo = isFiado
             ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
-            : "border-pink-200 text-slate-700 hover:bg-pink-50";
+            : "border-pink-200 text-slate-700 hover:bg-tema-suave";
           return `<button onclick="concluirPagamento('${id}', '${f}')" class="w-full py-3 rounded-xl border font-semibold ${estilo}">${f}</button>`;
         }).join("")}
       </div>
@@ -656,7 +656,7 @@
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="fecharModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold text-sm">Cancelar</button>
-        <button onclick="salvarServico()" class="flex-1 py-2.5 rounded-xl bg-pink-600 text-white font-semibold text-sm">Salvar</button>
+        <button onclick="salvarServico()" class="flex-1 py-2.5 rounded-xl bg-tema text-white font-semibold text-sm">Salvar</button>
       </div>
     `);
   }
@@ -712,7 +712,7 @@
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="fecharModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold text-sm">Cancelar</button>
-        <button onclick="salvarCliente()" class="flex-1 py-2.5 rounded-xl bg-pink-600 text-white font-semibold text-sm">Salvar</button>
+        <button onclick="salvarCliente()" class="flex-1 py-2.5 rounded-xl bg-tema text-white font-semibold text-sm">Salvar</button>
       </div>
     `);
   }
@@ -740,7 +740,7 @@
     periodoFin = p;
     ["hoje", "semana", "mes"].forEach(id => {
       const btn = document.getElementById("fin-" + id);
-      btn.classList.toggle("bg-pink-600", id === p);
+      btn.classList.toggle("bg-tema", id === p);
       btn.classList.toggle("text-white", id === p);
       btn.classList.toggle("text-slate-600", id !== p);
     });
