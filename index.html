@@ -16,25 +16,73 @@
 </head>
 <body class="bg-rose-50/40 text-slate-800 min-h-screen pb-24">
 
-  <!-- TELA DE PIN (6 DÍGITOS) -->
-  <div id="tela-pin" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center p-6">
+  <!-- TELA DE LOGIN -->
+  <div id="tela-login" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center p-6 overflow-y-auto">
     <div class="w-16 h-16 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-3xl font-bold mb-4 shadow-lg">📅</div>
     <h1 class="text-2xl font-bold text-slate-900">Minha Agenda</h1>
-    <p class="text-sm text-slate-500 mt-1 mb-6 text-center">Digite o PIN de 6 dígitos para acessar</p>
-    <input id="input-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"
-      class="w-52 text-center text-3xl tracking-widest border-2 border-slate-200 rounded-xl py-3 focus:border-pink-600 focus:outline-none" />
-    <p id="erro-pin" class="text-red-500 text-sm mt-2 hidden">PIN incorreto ou erro de conexão.</p>
-    <button onclick="entrarComPin()" id="btn-entrar"
-      class="mt-5 w-52 bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
-      Entrar
-    </button>
+    <p class="text-sm text-slate-500 mt-1 mb-6 text-center">Entre com seu login e senha de 6 dígitos</p>
+
+    <div class="w-full max-w-xs space-y-3">
+      <input id="input-login" type="email" autocomplete="email" placeholder="Seu e-mail (login)"
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-pink-600 focus:outline-none" />
+      <input id="input-senha" type="password" inputmode="numeric" maxlength="6" placeholder="Senha (6 dígitos)"
+        class="w-full text-center text-2xl tracking-widest border-2 border-slate-200 rounded-xl py-3 focus:border-pink-600 focus:outline-none" />
+      <p id="erro-login" class="text-red-500 text-sm text-center hidden">Login ou senha incorretos.</p>
+      <button onclick="entrar()" id="btn-entrar"
+        class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        Entrar
+      </button>
+      <button onclick="abrirTelaCadastro()"
+        class="w-full bg-pink-50 text-pink-700 font-semibold py-2.5 rounded-xl text-sm active:scale-95 transition">
+        Primeiro acesso? Criar minha agenda
+      </button>
+    </div>
+  </div>
+
+  <!-- TELA DE PRIMEIRO ACESSO / CADASTRO -->
+  <div id="tela-cadastro" class="fixed inset-0 bg-white z-50 hidden flex-col items-center justify-center p-6 overflow-y-auto">
+    <div class="w-full max-w-xs space-y-4">
+      <div class="text-center">
+        <h2 class="text-xl font-bold text-slate-900">Configurar Minha Agenda</h2>
+        <p class="text-xs text-slate-500 mt-1">Preencha seus dados e envie a logo do seu negócio</p>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <img id="preview-logo" src="" alt="" class="w-20 h-20 rounded-2xl object-cover border border-pink-200 hidden" />
+        <label class="cursor-pointer text-xs font-semibold bg-pink-50 text-pink-700 px-4 py-2 rounded-xl border border-pink-200">
+          Escolher imagem da Logo
+          <input id="cad-logo" type="file" accept="image/*" class="hidden" onchange="carregarPreviewLogo(event)" />
+        </label>
+      </div>
+
+      <input id="cad-nome" type="text" placeholder="Nome do seu negócio"
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-pink-600 focus:outline-none" />
+      <input id="cad-login" type="email" placeholder="Seu e-mail (será seu login)"
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-pink-600 focus:outline-none" />
+      <input id="cad-senha" type="password" inputmode="numeric" maxlength="6" placeholder="Crie uma senha (6 dígitos)"
+        class="w-full text-center text-xl tracking-widest border-2 border-slate-200 rounded-xl py-2.5 focus:border-pink-600 focus:outline-none" />
+
+      <p id="erro-cadastro" class="text-red-500 text-xs text-center hidden"></p>
+
+      <button onclick="cadastrarConta()" id="btn-cadastrar"
+        class="w-full bg-pink-600 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        Criar minha agenda
+      </button>
+      <button onclick="voltarParaLogin()"
+        class="w-full bg-slate-100 text-slate-600 font-semibold py-2.5 rounded-xl text-sm active:scale-95">
+        Voltar para o login
+      </button>
+    </div>
   </div>
 
   <!-- CABEÇALHO -->
   <header class="bg-white border-b border-pink-100 sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
-    <div>
-      <h1 id="titulo-app" class="text-lg font-bold text-pink-700 leading-tight">Minha Agenda</h1>
-      <p id="status-sync" class="text-xs text-slate-400">Sincronizado</p>
+    <div class="flex items-center gap-3">
+      <img id="logo-header" src="" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-pink-100 hidden" />
+      <div>
+        <h1 id="titulo-app" class="text-lg font-bold text-pink-700 leading-tight">Minha Agenda</h1>
+        <p id="status-sync" class="text-xs text-slate-400">Sincronizado</p>
+      </div>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="carregarTudo()" class="text-xs bg-pink-50 text-pink-700 px-3 py-1.5 rounded-lg font-medium active:scale-95">
@@ -131,9 +179,12 @@
   </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5qeHCpcVSRB3UEVYz_NmiQLpe8baGBQEFDIeV00J6qajHDxbYP9arT5jNsQ1erRxSAw/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWXqK3f4RCvMuJKRyYfqSaHC8jTuq7Yr9rXpc89EWS5qYn9y4BdlyJdqBtWn61xpfZcg/exec";
 
-  let pinAtual = localStorage.getItem("minha_agenda_pin") || "";
+  let loginAtual = localStorage.getItem("minha_agenda_login") || "";
+  let senhaAtual = localStorage.getItem("minha_agenda_senha") || "";
+  let logoBase64 = "";
+  let logoTipo = "";
   let periodoFin = "hoje";
   let estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
 
@@ -144,41 +195,131 @@
 
   document.getElementById("filtro-data").value = hojeISO();
 
-  if (pinAtual && pinAtual.length === 6) {
-    document.getElementById("tela-pin").classList.add("hidden");
+  if (loginAtual && senhaAtual && senhaAtual.length === 6) {
+    document.getElementById("tela-login").classList.add("hidden");
     carregarTudo();
   }
 
-  async function entrarComPin() {
-    const pin = document.getElementById("input-pin").value.trim();
-    if (pin.length !== 6) {
-      document.getElementById("erro-pin").textContent = "Digite um PIN de 6 dígitos.";
-      document.getElementById("erro-pin").classList.remove("hidden");
+  function abrirTelaCadastro() {
+    document.getElementById("tela-login").classList.add("hidden");
+    document.getElementById("tela-cadastro").classList.remove("hidden");
+    document.getElementById("tela-cadastro").classList.add("flex");
+  }
+
+  function voltarParaLogin() {
+    document.getElementById("tela-cadastro").classList.add("hidden");
+    document.getElementById("tela-cadastro").classList.remove("flex");
+    document.getElementById("tela-login").classList.remove("hidden");
+  }
+
+  function carregarPreviewLogo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    logoTipo = file.type || "image/png";
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      logoBase64 = dataUrl.split(",")[1];
+      const img = document.getElementById("preview-logo");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function cadastrarConta() {
+    const nome = document.getElementById("cad-nome").value.trim();
+    const login = document.getElementById("cad-login").value.trim();
+    const senha = document.getElementById("cad-senha").value.trim();
+    const erroEl = document.getElementById("erro-cadastro");
+
+    if (!nome || !login || senha.length !== 6) {
+      erroEl.textContent = "Preencha nome do negócio, e-mail e uma senha de 6 dígitos.";
+      erroEl.classList.remove("hidden");
       return;
     }
+
+    erroEl.classList.add("hidden");
+    const btn = document.getElementById("btn-cadastrar");
+    btn.textContent = "Criando sua agenda...";
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          acao: "cadastrarCliente",
+          nome, login, senha,
+          logoBase64, logoTipo
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        erroEl.textContent = json.erro || "Não foi possível criar a conta.";
+        erroEl.classList.remove("hidden");
+        btn.textContent = "Criar minha agenda";
+        btn.disabled = false;
+        return;
+      }
+
+      loginAtual = login;
+      senhaAtual = senha;
+      localStorage.setItem("minha_agenda_login", login);
+      localStorage.setItem("minha_agenda_senha", senha);
+      document.getElementById("tela-cadastro").classList.add("hidden");
+      document.getElementById("tela-cadastro").classList.remove("flex");
+      await carregarTudo();
+    } catch (e) {
+      erroEl.textContent = "Erro de conexão. Tente novamente.";
+      erroEl.classList.remove("hidden");
+    }
+    btn.textContent = "Criar minha agenda";
+    btn.disabled = false;
+  }
+
+  async function entrar() {
+    const login = document.getElementById("input-login").value.trim();
+    const senha = document.getElementById("input-senha").value.trim();
+    const erroEl = document.getElementById("erro-login");
+
+    if (!login || senha.length !== 6) {
+      erroEl.textContent = "Informe seu e-mail e a senha de 6 dígitos.";
+      erroEl.classList.remove("hidden");
+      return;
+    }
+
     document.getElementById("btn-entrar").textContent = "Verificando...";
-    document.getElementById("erro-pin").classList.add("hidden");
-    pinAtual = pin;
+    erroEl.classList.add("hidden");
+    loginAtual = login;
+    senhaAtual = senha;
+
     const ok = await carregarTudo();
     document.getElementById("btn-entrar").textContent = "Entrar";
+
     if (ok) {
-      localStorage.setItem("minha_agenda_pin", pin);
-      document.getElementById("tela-pin").classList.add("hidden");
-      document.getElementById("input-pin").value = "";
+      localStorage.setItem("minha_agenda_login", login);
+      localStorage.setItem("minha_agenda_senha", senha);
+      document.getElementById("tela-login").classList.add("hidden");
+      document.getElementById("input-senha").value = "";
     } else {
-      pinAtual = "";
-      document.getElementById("erro-pin").textContent = "PIN incorreto ou erro de conexão.";
-      document.getElementById("erro-pin").classList.remove("hidden");
+      loginAtual = "";
+      senhaAtual = "";
+      erroEl.textContent = "Login ou senha incorretos.";
+      erroEl.classList.remove("hidden");
     }
   }
 
   function sairConta() {
     if (!confirm("Deseja sair e trocar de conta?")) return;
-    localStorage.removeItem("minha_agenda_pin");
-    pinAtual = "";
+    localStorage.removeItem("minha_agenda_login");
+    localStorage.removeItem("minha_agenda_senha");
+    loginAtual = "";
+    senhaAtual = "";
     estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
     document.getElementById("titulo-app").textContent = "Minha Agenda";
-    document.getElementById("tela-pin").classList.remove("hidden");
+    document.getElementById("logo-header").classList.add("hidden");
+    document.getElementById("tela-login").classList.remove("hidden");
   }
 
   function setStatus(txt) {
@@ -188,15 +329,24 @@
   async function carregarTudo() {
     setStatus("Carregando da planilha...");
     try {
-      const res = await fetch(`${SCRIPT_URL}?pin=${encodeURIComponent(pinAtual)}`);
+      const res = await fetch(`${SCRIPT_URL}?login=${encodeURIComponent(loginAtual)}&senha=${encodeURIComponent(senhaAtual)}`);
       const json = await res.json();
       if (!json.ok) {
         setStatus("Erro de autenticação");
         return false;
       }
-      if (json.perfil && json.perfil.nome) {
-        document.getElementById("titulo-app").textContent = json.perfil.nome;
-        document.title = json.perfil.nome + " • Agenda";
+      if (json.perfil) {
+        if (json.perfil.nome) {
+          document.getElementById("titulo-app").textContent = json.perfil.nome;
+          document.title = json.perfil.nome + " • Agenda";
+        }
+        const logoEl = document.getElementById("logo-header");
+        if (json.perfil.logoUrl) {
+          logoEl.src = json.perfil.logoUrl;
+          logoEl.classList.remove("hidden");
+        } else {
+          logoEl.classList.add("hidden");
+        }
       }
       estado = json.dados;
       setStatus("Sincronizado • " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
@@ -214,7 +364,7 @@
       await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ pin: pinAtual, aba: nomeAba, registros })
+        body: JSON.stringify({ login: loginAtual, senha: senhaAtual, aba: nomeAba, registros })
       });
       setStatus("Salvo • " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (e) {
