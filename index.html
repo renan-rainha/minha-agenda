@@ -573,6 +573,9 @@
           document.getElementById("input-login").value = perfilGoogle.email;
           loginAtual = perfilGoogle.email;
           localStorage.setItem("minha_agenda_login", loginAtual);
+          senhaAtual = "GOOGLE_AUTH";
+          localStorage.setItem("minha_agenda_senha", "GOOGLE_AUTH");
+
 
           // Verifica licença no backend usando o e-mail autenticado pelo Google
           const respApp = await fetch(
