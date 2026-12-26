@@ -156,7 +156,7 @@
         <button onclick="setPeriodoFin('mes')" id="fin-mes" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Mês</button>
       </div>
 
-      <div class="bg-gradient-to-br from-pink-600 to-rose-500 text-white p-5 rounded-2xl shadow">
+        <div class="bg-tema text-white p-5 rounded-2xl shadow">
         <p class="text-xs uppercase tracking-wider opacity-80">Total Faturado</p>
         <p id="fin-total" class="text-3xl font-bold mt-1">R$ 0,00</p>
         <div class="flex gap-4 mt-3 text-xs opacity-90">
@@ -178,18 +178,97 @@
         <div id="fin-fiado-lista" class="space-y-2 text-sm"></div>
       </div>
     </section>
+        <!-- ABA 5: CONFIGURAÇÕES -->
+    <section id="aba-config" class="space-y-4 hidden">
+
+      <!-- GOOGLE AGENDA -->
+      <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">Sincronizar com Google Agenda</h3>
+            <p class="text-xs text-slate-500">Cria e edita eventos automaticamente na sua agenda</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="cfg-gcal-ativo" class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-tema transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs text-slate-500 mb-1">Avisar no celular antes do atendimento</label>
+          <select id="cfg-gcal-minutos" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm bg-white focus:outline-none">
+            <option value="10">10 minutos antes</option>
+            <option value="15">15 minutos antes</option>
+            <option value="30">30 minutos antes</option>
+            <option value="60">1 hora antes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO / PIX -->
+      <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-3">
+        <h3 class="font-bold text-sm text-slate-800">Financeiro e Pagamentos</h3>
+
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Sua chave Pix (opcional)</label>
+          <input id="cfg-pix" type="text" placeholder="CPF, telefone, e-mail ou chave aleatória"
+            class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div>
+            <p class="text-sm font-medium text-slate-700">Permitir pagamento Fiado</p>
+            <p class="text-xs text-slate-400">Mostra a opção "Fiado" ao concluir atendimento</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="cfg-fiado-ativo" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-tema transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- MENSAGEM PADRÃO WHATSAPP -->
+      <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-2">
+        <h3 class="font-bold text-sm text-slate-800">Mensagem padrão do WhatsApp</h3>
+        <p class="text-[11px] text-slate-500">
+          Você pode usar: <strong>{cliente}</strong>, <strong>{servico}</strong>, <strong>{data}</strong>, <strong>{hora}</strong> e <strong>{pix}</strong>
+        </p>
+        <textarea id="cfg-msg-wa" rows="3"
+          class="w-full border border-slate-200 rounded-xl p-2.5 text-sm focus:outline-none"></textarea>
+      </div>
+
+      <!-- COR DO TEMA -->
+      <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-800">Cor principal do app</h3>
+        <div class="flex items-center justify-center gap-2.5" id="cfg-paleta-cores">
+          <button type="button" onclick="selecionarCorConfig('#db2777')" class="w-8 h-8 rounded-full border border-slate-200" style="background:#db2777" title="Rosa"></button>
+          <button type="button" onclick="selecionarCorConfig('#0f172a')" class="w-8 h-8 rounded-full border border-slate-200" style="background:#0f172a" title="Preto"></button>
+          <button type="button" onclick="selecionarCorConfig('#2563eb')" class="w-8 h-8 rounded-full border border-slate-200" style="background:#2563eb" title="Azul"></button>
+          <button type="button" onclick="selecionarCorConfig('#059669')" class="w-8 h-8 rounded-full border border-slate-200" style="background:#059669" title="Verde"></button>
+          <button type="button" onclick="selecionarCorConfig('#d97706')" class="w-8 h-8 rounded-full border border-slate-200" style="background:#d97706" title="Dourado"></button>
+          <input id="cfg-cor-livre" type="color" value="#db2777" onchange="selecionarCorConfig(this.value)" class="w-8 h-8 rounded-full cursor-pointer border-0 p-0 bg-transparent" title="Outra cor" />
+        </div>
+      </div>
+
+      <button onclick="salvarConfiguracoes()" class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        Salvar Configurações
+      </button>
+
+    </section>
 
   </main>
 
-  <!-- NAVEGAÇÃO INFERIOR -->
+    <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-pink-100 safe-bottom z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-4 text-xs font-medium">
-      <button onclick="trocarAba('agenda')" id="nav-agenda" class="py-3 flex flex-col items-center text-pink-600"><span>📅</span>Agenda</button>
+    <div class="max-w-lg mx-auto grid grid-cols-5 text-[11px] font-medium">
+      <button onclick="trocarAba('agenda')" id="nav-agenda" class="py-3 flex flex-col items-center text-tema"><span>📅</span>Agenda</button>
       <button onclick="trocarAba('servicos')" id="nav-servicos" class="py-3 flex flex-col items-center text-slate-400"><span>📋</span>Serviços</button>
       <button onclick="trocarAba('clientes')" id="nav-clientes" class="py-3 flex flex-col items-center text-slate-400"><span>👥</span>Clientes</button>
       <button onclick="trocarAba('financeiro')" id="nav-financeiro" class="py-3 flex flex-col items-center text-slate-400"><span>💰</span>Financeiro</button>
+      <button onclick="trocarAba('config')" id="nav-config" class="py-3 flex flex-col items-center text-slate-400"><span>⚙️</span>Config</button>
     </div>
   </nav>
+
 
   <!-- MODAL GENÉRICO -->
   <div id="modal-bg" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center p-4">
@@ -425,14 +504,15 @@
     renderFinanceiro();
   }
 
-  function trocarAba(aba) {
-    ["agenda", "servicos", "clientes", "financeiro"].forEach(id => {
+    function trocarAba(aba) {
+    ["agenda", "servicos", "clientes", "financeiro", "config"].forEach(id => {
       document.getElementById("aba-" + id).classList.toggle("hidden", id !== aba);
       const nav = document.getElementById("nav-" + id);
-      nav.classList.toggle("text-pink-600", id === aba);
+      nav.classList.toggle("text-tema", id === aba);
       nav.classList.toggle("text-slate-400", id !== aba);
     });
     if (aba === "financeiro") renderFinanceiro();
+    if (aba === "config") renderConfig();
   }
 
   const formatarMoeda = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -479,7 +559,18 @@
       const fiado = a.status === "Fiado";
       const fone = String(a.clienteTelefone || "").replace(/\D/g, "");
       const dataBR = data.split("-").reverse().join("/");
-      const msg = encodeURIComponent(`Olá ${a.clienteNome}! Passando para confirmar seu horário de ${a.servicoNome} no dia ${dataBR} às ${a.horaInicio}. Posso confirmar?`);
+            const pixCfg = getConfig("chavePix", "");
+      const templateWa = getConfig(
+        "msgWhatsApp",
+        "Olá {cliente}! Passando para confirmar seu horário de {servico} no dia {data} às {hora}. Posso confirmar?"
+      );
+      const textoWa = templateWa
+        .replace(/{cliente}/g, a.clienteNome || "")
+        .replace(/{servico}/g, a.servicoNome || "")
+        .replace(/{data}/g, dataBR)
+        .replace(/{hora}/g, a.horaInicio || "")
+        .replace(/{pix}/g, pixCfg ? `\nChave Pix: ${pixCfg}` : "");
+      const msg = encodeURIComponent(textoWa);
       const cardBorder = pago ? "border-emerald-200 bg-emerald-50/30" : (fiado ? "border-amber-300 bg-amber-50/40" : "border-pink-100");
       const badgeColor = pago ? "bg-emerald-100 text-emerald-700" : (fiado ? "bg-amber-100 text-amber-800" : "bg-pink-100 text-tema");
 
@@ -584,7 +675,8 @@
   }
 
   function abrirModalPagamento(id, apenasQuitacao = false) {
-    const formas = apenasQuitacao
+        const fiadoLiberado = String(getConfig("fiadoAtivo", "true")) !== "false";
+    const formas = (apenasQuitacao || !fiadoLiberado)
       ? ["Pix", "Dinheiro", "Cartão de Crédito", "Cartão de Débito"]
       : ["Pix", "Dinheiro", "Cartão de Crédito", "Cartão de Débito", "Fiado"];
 
@@ -802,6 +894,52 @@
         }).join("")
       : `<p class="text-slate-400 text-xs">Nenhum pagamento fiado pendente.</p>`;
   }
+    // --- CONFIGURAÇÕES ---
+  function getConfig(chave, padrao = "") {
+    if (!Array.isArray(estado.config)) estado.config = [];
+    const item = estado.config.find(c => c.chave === chave);
+    return item !== undefined && item.valor !== "" ? item.valor : padrao;
+  }
+
+  function setConfigLocal(chave, valor) {
+    if (!Array.isArray(estado.config)) estado.config = [];
+    const idx = estado.config.findIndex(c => c.chave === chave);
+    if (idx !== -1) estado.config[idx].valor = valor;
+    else estado.config.push({ chave, valor });
+  }
+
+  function renderConfig() {
+    document.getElementById("cfg-gcal-ativo").checked = String(getConfig("gcalAtivo", "false")) === "true";
+    document.getElementById("cfg-gcal-minutos").value = getConfig("gcalMinutos", "10");
+    document.getElementById("cfg-pix").value = getConfig("chavePix", "");
+    document.getElementById("cfg-fiado-ativo").checked = String(getConfig("fiadoAtivo", "true")) !== "false";
+    document.getElementById("cfg-msg-wa").value = getConfig(
+      "msgWhatsApp",
+      "Olá {cliente}! Passando para confirmar seu horário de {servico} no dia {data} às {hora}. Posso confirmar?"
+    );
+    const corAtual = getConfig("corTema", localStorage.getItem("minha_agenda_cor") || "#db2777");
+    document.getElementById("cfg-cor-livre").value = corAtual;
+  }
+
+  function selecionarCorConfig(hex) {
+    document.getElementById("cfg-cor-livre").value = hex;
+    aplicarCorTema(hex);
+    setConfigLocal("corTema", hex);
+  }
+
+  async function salvarConfiguracoes() {
+    setConfigLocal("gcalAtivo", document.getElementById("cfg-gcal-ativo").checked ? "true" : "false");
+    setConfigLocal("gcalMinutos", document.getElementById("cfg-gcal-minutos").value);
+    setConfigLocal("chavePix", document.getElementById("cfg-pix").value.trim());
+    setConfigLocal("fiadoAtivo", document.getElementById("cfg-fiado-ativo").checked ? "true" : "false");
+    setConfigLocal("msgWhatsApp", document.getElementById("cfg-msg-wa").value.trim());
+    setConfigLocal("corTema", document.getElementById("cfg-cor-livre").value);
+
+    await salvarAba("Config", estado.config);
+    renderTudo();
+    alert("Configurações salvas com sucesso!");
+  }
+
 </script>
 </body>
 </html>
