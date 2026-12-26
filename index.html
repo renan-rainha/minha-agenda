@@ -314,6 +314,28 @@
     document.getElementById("tela-login").classList.add("hidden");
     carregarTudo();
   }
+    // Atualização automática a cada 30 segundos (só se estiver logado, sem modal e fora da aba Config)
+  setInterval(() => {
+    const logado = loginAtual && senhaAtual && senhaAtual.length === 6;
+    const modalAberto = !document.getElementById("modal-bg").classList.contains("hidden");
+    const naAbaConfig = !document.getElementById("aba-config").classList.contains("hidden");
+    const abaVisivel = document.visibilityState === "visible";
+
+    if (logado && abaVisivel && !modalAberto && !naAbaConfig) {
+      carregarTudo();
+    }
+  }, 30000);
+
+  // Atualiza também assim que o usuário volta para o app
+  document.addEventListener("visibilitychange", () => {
+    const logado = loginAtual && senhaAtual && senhaAtual.length === 6;
+    const modalAberto = !document.getElementById("modal-bg").classList.contains("hidden");
+    const naAbaConfig = !document.getElementById("aba-config").classList.contains("hidden");
+
+    if (logado && document.visibilityState === "visible" && !modalAberto && !naAbaConfig) {
+      carregarTudo();
+    }
+  });
 
   function abrirTelaCadastro() {
     document.getElementById("tela-login").classList.add("hidden");
