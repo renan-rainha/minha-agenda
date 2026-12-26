@@ -506,7 +506,14 @@
         btn.disabled = false;
         return;
       }
-
+      if (json.pendente) {
+        alert(json.mensagem || "Cadastro realizado! Assim que o pagamento for confirmado, seu acesso será liberado automaticamente.");
+        btn.textContent = "Criar minha agenda";
+        btn.disabled = false;
+        voltarParaLogin();
+        return;
+      }
+  
       loginAtual = login;
       senhaAtual = senha;
       localStorage.setItem("minha_agenda_login", login);
@@ -1287,10 +1294,17 @@
               <span class="ml-1 text-slate-500">${c.tipo || "Pago"}${c.validade ? " • até " + c.validade : ""}</span>
             </p>
           </div>
-          <button onclick="alternarStatusConta('${c.login}', '${ativo ? "Bloqueado" : "Ativo"}')"
-            class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg ${ativo ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-600 text-white'}">
-            ${ativo ? "Bloquear" : "Ativar"}
-          </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="alternarStatusConta('${c.login}', '${ativo ? "Bloqueado" : "Ativo"}')"
+              class="text-xs font-semibold px-3 py-2 rounded-lg ${ativo ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-600 text-white'}">
+              ${ativo ? "Bloquear" : "Ativar"}
+            </button>
+            <button onclick="excluirContaAdmin('${c.login}')" title="Apagar conta"
+              class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-red-50 text-red-600 border border-red-200">
+              🗑️
+            </button>
+          </div>
+
         </div>
       `;
     }).join("");
@@ -1335,19 +1349,52 @@
     carregarContasAdmin();
   }
 
-  async function alternarStatusConta(emailAlvo, novoStatus) {
+    async function alternarStatusConta(emailAlvo, novoStatus) {
     if (!confirm(`Deseja alterar o status de ${emailAlvo} para ${novoStatus}?`)) return;
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        login: loginAtual, senha: senhaAtual,
-        acao: "alterarStatusAdmin",
-        emailAlvo, novoStatus
-      })
-    });
-    carregarContasAdmin();
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          login: loginAtual, senha: senhaAtual,
+          acao: "alterarStatusAdmin",
+          emailAlvo, novoStatus
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        alert(json.erro || "Não foi possível alterar o status da conta.");
+        return;
+      }
+      carregarContasAdmin();
+    } catch (e) {
+      alert("Erro de conexão ao alterar o status.");
+    }
   }
+
+  async function excluirContaAdmin(emailAlvo) {
+    if (!confirm(`ATENÇÃO: Deseja APAGAR permanentemente a conta "${emailAlvo}"?\n\nA linha será removida da planilha Mestre e a pasta/planilha dela será enviada para a Lixeira do Google Drive.`)) return;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          login: loginAtual, senha: senhaAtual,
+          acao: "excluirContaAdmin",
+          emailAlvo
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        alert(json.erro || "Não foi possível apagar a conta.");
+        return;
+      }
+      carregarContasAdmin();
+    } catch (e) {
+      alert("Erro de conexão ao apagar a conta.");
+    }
+  }
+
 
 
 </script>
