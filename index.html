@@ -190,6 +190,23 @@
     </section>
         <!-- ABA 5: CONFIGURAÇÕES -->
     <section id="aba-config" class="space-y-4 hidden">
+            <!-- IDENTIDADE DO NEGÓCIO (NOME E LOGO) -->
+      <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-3">
+        <h3 class="font-bold text-sm text-slate-800">Identidade do Negócio</h3>
+        <div class="flex items-center gap-3">
+          <img id="cfg-preview-logo" src="" alt="Logo" class="w-14 h-14 rounded-xl object-cover border border-pink-200 hidden" />
+          <label class="cursor-pointer text-xs font-semibold bg-tema-suave text-tema px-3.5 py-2 rounded-xl border border-pink-200">
+            Trocar Logo
+            <input id="cfg-logo" type="file" accept="image/*" class="hidden" onchange="carregarPreviewLogoConfig(event)" />
+          </label>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Nome do negócio</label>
+          <input id="cfg-nome-negocio" type="text" placeholder="Ex: Studio Nails"
+            class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+      </div>
+
 
       <!-- GOOGLE AGENDA -->
       <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-3">
@@ -337,7 +354,9 @@
   let senhaAtual = localStorage.getItem("minha_agenda_senha") || "";
   let logoBase64 = "";
   let logoTipo = "";
-    let corTemaCadastro = "#db2777";
+  let corTemaCadastro = "#db2777";
+  let cfgLogoBase64 = "";
+  let cfgLogoTipo = "";
 
   function selecionarCor(hex, btnEl) {
     corTemaCadastro = hex;
@@ -1030,6 +1049,17 @@
   }
 
   function renderConfig() {
+    document.getElementById("cfg-nome-negocio").value = getConfig("nomeNegocio", document.getElementById("titulo-app").textContent || "");
+    const logoHeader = document.getElementById("logo-header");
+    const cfgPreview = document.getElementById("cfg-preview-logo");
+    if (logoHeader && logoHeader.src && !logoHeader.classList.contains("hidden")) {
+      cfgPreview.src = logoHeader.src;
+      cfgPreview.classList.remove("hidden");
+    } else {
+      cfgPreview.classList.add("hidden");
+    }
+    cfgLogoBase64 = "";
+    cfgLogoTipo = "";
     document.getElementById("cfg-gcal-ativo").checked = String(getConfig("gcalAtivo", "false")) === "true";
     document.getElementById("cfg-gcal-minutos").value = getConfig("gcalMinutos", "10");
     document.getElementById("cfg-pix").value = getConfig("chavePix", "");
@@ -1040,6 +1070,20 @@
     );
     const corAtual = getConfig("corTema", localStorage.getItem("minha_agenda_cor") || "#db2777");
     document.getElementById("cfg-cor-livre").value = corAtual;
+  }
+  function carregarPreviewLogoConfig(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    cfgLogoTipo = file.type || "image/png";
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      cfgLogoBase64 = dataUrl.split(",")[1];
+      const img = document.getElementById("cfg-preview-logo");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
   }
 
   function selecionarCorConfig(hex) {
@@ -1055,6 +1099,34 @@
     setConfigLocal("fiadoAtivo", document.getElementById("cfg-fiado-ativo").checked ? "true" : "false");
     setConfigLocal("msgWhatsApp", document.getElementById("cfg-msg-wa").value.trim());
     setConfigLocal("corTema", document.getElementById("cfg-cor-livre").value);
+    const novoNome = document.getElementById("cfg-nome-negocio").value.trim();
+    if (novoNome) {
+      setConfigLocal("nomeNegocio", novoNome);
+      document.getElementById("titulo-app").textContent = novoNome;
+      document.title = novoNome + " • Agenda";
+    }
+
+    if (novoNome || cfgLogoBase64) {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          login: loginAtual,
+          senha: senhaAtual,
+          acao: "atualizarPerfil",
+          nome: novoNome,
+          logoBase64: cfgLogoBase64,
+          logoTipo: cfgLogoTipo
+        })
+      });
+      if (cfgLogoBase64) {
+        const logoHeader = document.getElementById("logo-header");
+        logoHeader.src = document.getElementById("cfg-preview-logo").src;
+        logoHeader.classList.remove("hidden");
+      }
+      cfgLogoBase64 = "";
+      cfgLogoTipo = "";
+    }
 
     await salvarAba("Config", estado.config);
     renderTudo();
