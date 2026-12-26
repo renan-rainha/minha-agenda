@@ -1343,19 +1343,29 @@
     carregarContasAdmin();
   }
 
-  async function alternarStatusConta(emailAlvo, novoStatus) {
+    async function alternarStatusConta(emailAlvo, novoStatus) {
     if (!confirm(`Deseja alterar o status de ${emailAlvo} para ${novoStatus}?`)) return;
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          login: loginAtual, senha: senhaAtual,
+          login: loginAtual,
+          senha: senhaAtual,
           acao: "alterarStatusAdmin",
-          emailAlvo, novoStatus
+          emailAlvo: String(emailAlvo).trim(),
+          novoStatus: String(novoStatus).trim()
         })
       });
-      const json = await res.json();
+      const texto = await res.text();
+      let json;
+      try {
+        json = JSON.parse(texto);
+      } catch {
+        alert("O servidor retornou uma resposta inválida:\n" + texto.slice(0, 200));
+        return;
+      }
       if (!json.ok) {
         alert(json.erro || "Não foi possível alterar o status da conta.");
         return;
@@ -1365,6 +1375,7 @@
       alert("Erro de conexão ao alterar o status: " + e.message);
     }
   }
+
 
   async function excluirContaAdmin(emailAlvo) {
     if (!confirm(`ATENÇÃO: Deseja APAGAR permanentemente a conta "${emailAlvo}"?\n\nA linha será removida da planilha Mestre e a pasta/planilha dela será enviada para a Lixeira do Google Drive.`)) return;
