@@ -115,11 +115,21 @@
   <!-- CONTEÚDO DAS ABAS -->
   <main class="max-w-lg mx-auto p-4">
 
-    <!-- ABA 1: AGENDA -->
+        <!-- ABA 1: AGENDA -->
     <section id="aba-agenda" class="space-y-4">
+      <!-- SELETOR DIÁRIO / SEMANAL / MENSAL -->
+      <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl border border-pink-100">
+        <button onclick="setModoAgenda('dia')" id="modo-dia" class="py-2 rounded-lg text-sm font-semibold bg-tema text-white">Diário</button>
+        <button onclick="setModoAgenda('semana')" id="modo-semana" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Semanal</button>
+        <button onclick="setModoAgenda('mes')" id="modo-mes" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Mensal</button>
+      </div>
+
       <div class="bg-white p-3 rounded-2xl shadow-sm border border-pink-100 flex items-center justify-between gap-2">
         <button onclick="mudarDia(-1)" class="px-3 py-2 bg-slate-100 rounded-xl font-bold">‹</button>
-        <input type="date" id="filtro-data" onchange="renderAgenda()" class="font-semibold text-slate-800 bg-transparent text-center focus:outline-none" />
+        <div class="text-center">
+          <input type="date" id="filtro-data" onchange="renderAgenda()" class="font-semibold text-slate-800 bg-transparent text-center focus:outline-none" />
+          <p id="label-periodo-agenda" class="text-[11px] text-slate-400"></p>
+        </div>
         <button onclick="mudarDia(1)" class="px-3 py-2 bg-slate-100 rounded-xl font-bold">›</button>
       </div>
 
@@ -301,6 +311,7 @@
   }
 
   let periodoFin = "hoje";
+  let modoAgenda = "dia";
   let estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
 
   const hojeISO = () => {
@@ -556,23 +567,54 @@
   };
 
   // --- AGENDA ---
+    function setModoAgenda(m) {
+    modoAgenda = m;
+    ["dia", "semana", "mes"].forEach(id => {
+      const btn = document.getElementById("modo-" + id);
+      btn.classList.toggle("bg-tema", id === m);
+      btn.classList.toggle("text-white", id === m);
+      btn.classList.toggle("text-slate-600", id !== m);
+    });
+    renderAgenda();
+  }
+
   function mudarDia(delta) {
     const input = document.getElementById("filtro-data");
     const d = new Date(input.value + "T12:00:00");
-    d.setDate(d.getDate() + delta);
+    if (modoAgenda === "mes") d.setMonth(d.getMonth() + delta);
+    else if (modoAgenda === "semana") d.setDate(d.getDate() + delta * 7);
+    else d.setDate(d.getDate() + delta);
     input.value = d.toISOString().split("T")[0];
     renderAgenda();
   }
 
   function renderAgenda() {
-    const data = document.getElementById("filtro-data").value;
+        const data = document.getElementById("filtro-data").value;
+    const dRef = new Date(data + "T12:00:00");
+    let labelPeriodo = "";
+
     const lista = estado.agendamentos
-      .filter(a => String(a.data).startsWith(data))
-      .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+      .filter(a => {
+        const dStr = String(a.data).split("T")[0];
+        if (modoAgenda === "dia") {
+          labelPeriodo = "Atendimentos do dia";
+          return dStr === data;
+        }
+        if (modoAgenda === "mes") {
+          labelPeriodo = `Mês: ${data.slice(5, 7)}/${data.slice(0, 4)}`;
+          return dStr.slice(0, 7) === data.slice(0, 7);
+        }
+        const diff = (new Date(dStr + "T12:00:00") - dRef) / (1000 * 60 * 60 * 24);
+        labelPeriodo = "Próximos 7 dias a partir da data";
+        return diff >= 0 && diff < 7;
+      })
+      .sort((a, b) => (String(a.data) + a.horaInicio).localeCompare(String(b.data) + b.horaInicio));
+
+    document.getElementById("label-periodo-agenda").textContent = labelPeriodo;
 
     const el = document.getElementById("lista-agenda");
     if (!lista.length) {
-      el.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm bg-white rounded-2xl border border-pink-100">Nenhum horário marcado para este dia.</div>`;
+      el.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm bg-white rounded-2xl border border-pink-100">Nenhum horário marcado para este período.</div>`;
       return;
     }
 
@@ -580,8 +622,9 @@
       const pago = a.status === "Pago";
       const fiado = a.status === "Fiado";
       const fone = String(a.clienteTelefone || "").replace(/\D/g, "");
-      const dataBR = data.split("-").reverse().join("/");
-            const pixCfg = getConfig("chavePix", "");
+      const dataItem = String(a.data).split("T")[0];
+      const dataBR = dataItem.split("-").reverse().join("/");
+      const pixCfg = getConfig("chavePix", "");
       const templateWa = getConfig(
         "msgWhatsApp",
         "Olá {cliente}! Passando para confirmar seu horário de {servico} no dia {data} às {hora}. Posso confirmar?"
@@ -600,7 +643,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border ${cardBorder} space-y-2">
           <div class="flex justify-between items-start">
             <div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${badgeColor}">${a.horaInicio} - ${a.horaFim}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md ${badgeColor}">${modoAgenda !== "dia" ? dataBR + " • " : ""}${a.horaInicio} - ${a.horaFim}</span>
               <h3 class="font-bold text-slate-800 mt-1">${a.clienteNome}</h3>
               <p class="text-sm text-slate-500">${a.servicoNome} • ${formatarMoeda(a.valor)}</p>
             </div>
