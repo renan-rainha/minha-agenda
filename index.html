@@ -263,8 +263,53 @@
       <button onclick="salvarConfiguracoes()" class="w-full bg-tema text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
         Salvar Configurações
       </button>
+            <!-- BOTÃO EXCLUSIVO ADMIN (só aparece para você) -->
+      <button id="btn-abrir-admin" onclick="trocarAba('admin')"
+        class="hidden w-full bg-slate-900 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        🛡️ Abrir Painel Admin
+      </button>
+
 
     </section>
+        <!-- ABA 6: PAINEL ADMIN (EXCLUSIVO DO DONO DO APP) -->
+    <section id="aba-admin" class="space-y-4 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Painel Admin</h2>
+          <p class="text-xs text-slate-500">Gestão de licenças e cortesias</p>
+        </div>
+        <button onclick="trocarAba('config')" class="text-xs bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+          ← Voltar
+        </button>
+      </div>
+
+      <!-- CARDS DE RESUMO -->
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+          <p class="text-[11px] text-slate-500 uppercase font-semibold">Total de Contas</p>
+          <p id="adm-total" class="text-2xl font-bold text-slate-900">0</p>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-emerald-200">
+          <p class="text-[11px] text-emerald-700 uppercase font-semibold">Ativas</p>
+          <p id="adm-ativas" class="text-2xl font-bold text-emerald-700">0</p>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-blue-200">
+          <p class="text-[11px] text-blue-700 uppercase font-semibold">Pagantes</p>
+          <p id="adm-pagas" class="text-2xl font-bold text-blue-700">0</p>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-amber-200">
+          <p class="text-[11px] text-amber-700 uppercase font-semibold">Cortesias / Teste</p>
+          <p id="adm-cortesias" class="text-2xl font-bold text-amber-700">0</p>
+        </div>
+      </div>
+
+      <button onclick="abrirModalNovaCortesia()" class="w-full bg-slate-900 text-white font-semibold py-3 rounded-xl shadow active:scale-95 transition">
+        + Nova Conta de Cortesia / Teste
+      </button>
+
+      <div id="adm-lista-contas" class="space-y-2"></div>
+    </section>
+
 
   </main>
 
@@ -312,6 +357,9 @@
 
   let periodoFin = "hoje";
   let modoAgenda = "dia";
+  let isAdmin = false;
+  let contasAdmin = [];
+
   let estado = { agendamentos: [], servicos: [], clientes: [], config: [] };
 
   const hojeISO = () => {
@@ -486,6 +534,10 @@
         setStatus("Erro de autenticação");
         return false;
       }
+            isAdmin = Boolean(json.isAdmin);
+      const btnAdm = document.getElementById("btn-abrir-admin");
+      if (btnAdm) btnAdm.classList.toggle("hidden", !isAdmin);
+
       if (json.perfil) {
         aplicarCorTema(json.perfil.corTema || "#db2777");
         if (json.perfil.nome) {
@@ -537,15 +589,19 @@
     renderFinanceiro();
   }
 
-    function trocarAba(aba) {
-    ["agenda", "servicos", "clientes", "financeiro", "config"].forEach(id => {
-      document.getElementById("aba-" + id).classList.toggle("hidden", id !== aba);
+      function trocarAba(aba) {
+    ["agenda", "servicos", "clientes", "financeiro", "config", "admin"].forEach(id => {
+      const sec = document.getElementById("aba-" + id);
+      if (sec) sec.classList.toggle("hidden", id !== aba);
       const nav = document.getElementById("nav-" + id);
-      nav.classList.toggle("text-tema", id === aba);
-      nav.classList.toggle("text-slate-400", id !== aba);
+      if (nav) {
+        nav.classList.toggle("text-tema", id === aba);
+        nav.classList.toggle("text-slate-400", id !== aba);
+      }
     });
     if (aba === "financeiro") renderFinanceiro();
     if (aba === "config") renderConfig();
+    if (aba === "admin") carregarContasAdmin();
   }
 
   const formatarMoeda = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1004,6 +1060,120 @@
     renderTudo();
     alert("Configurações salvas com sucesso!");
   }
+    // --- PAINEL ADMIN ---
+  async function carregarContasAdmin() {
+    if (!isAdmin) return;
+    const el = document.getElementById("adm-lista-contas");
+    el.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Carregando contas...</p>`;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ login: loginAtual, senha: senhaAtual, acao: "listarContasAdmin" })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        el.innerHTML = `<p class="text-center text-xs text-red-500 py-6">${json.erro || "Erro ao carregar contas."}</p>`;
+        return;
+      }
+      contasAdmin = json.contas || [];
+      renderPainelAdmin();
+    } catch (e) {
+      el.innerHTML = `<p class="text-center text-xs text-red-500 py-6">Erro de conexão.</p>`;
+    }
+  }
+
+  function renderPainelAdmin() {
+    const total = contasAdmin.length;
+    const ativas = contasAdmin.filter(c => c.status === "Ativo").length;
+    const pagas = contasAdmin.filter(c => c.tipo === "Pago").length;
+    const cortesias = contasAdmin.filter(c => c.tipo === "Cortesia" || c.tipo === "Teste").length;
+
+    document.getElementById("adm-total").textContent = total;
+    document.getElementById("adm-ativas").textContent = ativas;
+    document.getElementById("adm-pagas").textContent = pagas;
+    document.getElementById("adm-cortesias").textContent = cortesias;
+
+    const el = document.getElementById("adm-lista-contas");
+    if (!total) {
+      el.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-slate-200">Nenhuma conta cadastrada.</div>`;
+      return;
+    }
+
+    el.innerHTML = contasAdmin.map(c => {
+      const ativo = c.status === "Ativo";
+      return `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-800 text-sm">${c.nome || c.login}</p>
+            <p class="text-xs text-slate-500">${c.login}</p>
+            <p class="text-[11px] mt-1">
+              <span class="font-semibold px-2 py-0.5 rounded ${ativo ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${c.status}</span>
+              <span class="ml-1 text-slate-500">${c.tipo || "Pago"}${c.validade ? " • até " + c.validade : ""}</span>
+            </p>
+          </div>
+          <button onclick="alternarStatusConta('${c.login}', '${ativo ? "Bloqueado" : "Ativo"}')"
+            class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg ${ativo ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-600 text-white'}">
+            ${ativo ? "Bloquear" : "Ativar"}
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function abrirModalNovaCortesia() {
+    abrirModal(`
+      <h2 class="font-bold text-lg">Nova Conta de Cortesia / Teste</h2>
+      <div class="space-y-3 text-sm">
+        <input id="adm-new-nome" placeholder="Nome da pessoa / negócio" class="w-full border rounded-xl p-2.5">
+        <input id="adm-new-email" type="email" placeholder="E-mail Google da pessoa" class="w-full border rounded-xl p-2.5">
+        <select id="adm-new-tipo" class="w-full border rounded-xl p-2.5">
+          <option value="Cortesia">Cortesia (Vitalício)</option>
+          <option value="Teste">Teste Grátis (com prazo)</option>
+        </select>
+        <input id="adm-new-dias" type="number" placeholder="Dias de teste (ex: 30 — deixe vazio para vitalício)" class="w-full border rounded-xl p-2.5">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="fecharModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold text-sm">Cancelar</button>
+        <button onclick="salvarCortesiaAdmin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm">Liberar Acesso</button>
+      </div>
+    `);
+  }
+
+  async function salvarCortesiaAdmin() {
+    const nome = document.getElementById("adm-new-nome").value.trim();
+    const email = document.getElementById("adm-new-email").value.trim();
+    const tipo = document.getElementById("adm-new-tipo").value;
+    const dias = Number(document.getElementById("adm-new-dias").value || 0);
+    if (!email) return alert("Informe o e-mail da pessoa.");
+
+    fecharModal();
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        login: loginAtual, senha: senhaAtual,
+        acao: "criarCortesiaAdmin",
+        dadosConta: { nome, email, tipo, dias }
+      })
+    });
+    carregarContasAdmin();
+  }
+
+  async function alternarStatusConta(emailAlvo, novoStatus) {
+    if (!confirm(`Deseja alterar o status de ${emailAlvo} para ${novoStatus}?`)) return;
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        login: loginAtual, senha: senhaAtual,
+        acao: "alterarStatusAdmin",
+        emailAlvo, novoStatus
+      })
+    });
+    carregarContasAdmin();
+  }
+
 
 </script>
 </body>
